@@ -7,11 +7,11 @@ The experiment crosses both pooling sites in a compact LeNet with translation-on
 
 ## Reproduce on a CUDA machine
 
-Use Python 3.11 and a CUDA 12.8-compatible NVIDIA driver. These PowerShell commands assume the repository root. A fresh clone needs the development branch.
+Use Python 3.11 and a CUDA 12.8-compatible NVIDIA driver. These PowerShell commands assume the repository root.
 
 ```powershell
-git clone --branch codex/blur-pooling-final https://github.com/Zifeng-Zhou/COMP576-Final.git
-cd COMP576-Final
+git clone https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance.git
+cd BlurPooling-Shift-Invariance
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt

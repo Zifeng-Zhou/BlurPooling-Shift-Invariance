@@ -24,9 +24,9 @@ We trained all four combinations for three seeds. Within each seed, every model 
 
 ## 3:05–5:00 · Haotian Si · Findings and limit
 
-[Point to the paired bars.]
+[Point to the one-pixel cluster, then the zero line.]
 
-The two bars for each seed are the models that both trained with shifts. The standard model changed its answer on about sixteen percent of the one-pixel views. With blur, that fell to about ten percent. Reading across seeds, the reductions were 5.28, 5.95, and 5.69 percentage points.
+At one pixel the standard model changed its prediction on about sixteen percent of shifted views. With blur, that fell to about ten percent. Each dot shows the difference for one matched pair of models. The line marks their average. At one pixel all three dots are above zero. At four pixels they fall on both sides of zero.
 
 Our decision rule required fewer flips in every seed and no more than a one-point loss in either average accuracy. Clean accuracy changed by plus 0.04 points, and shifted accuracy by plus 0.11. The rule passed. That average hides a trade-off in the first seed, where blur lost 0.70 points of clean accuracy. The stability finding is much clearer than any claim about an accuracy gain.
 

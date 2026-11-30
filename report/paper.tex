@@ -153,21 +153,22 @@ Only three training repetitions support each paired mean. The 40,000 translated 
 For this classifier and training protocol, adding fixed blur after translation augmentation meets the proposal's practical criterion for reflected one-pixel shifts. It reduces changes in all three pairs at essentially unchanged mean accuracy. Its four-pixel results give little reason to expect a similar incremental advantage for larger displacements.
 
 \section*{Code availability}
-The \href{https://github.com/Zifeng-Zhou/COMP576-Final/tree/codex/blur-pooling-final}{\texttt{codex/blur-pooling-final}} branch holds the source, training histories and paired results. The repository is available at \url{https://github.com/Zifeng-Zhou/COMP576-Final}. Follow the \href{https://github.com/Zifeng-Zhou/COMP576-Final/blob/codex/blur-pooling-final/README.md}{README} to verify the data, train the four conditions and evaluate the selected checkpoints. We retain the course materials, model weights and per-image predictions locally. The repository includes their verification records.
+The \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/tree/main}{\texttt{main}} branch holds the source, training histories and paired results. The repository is available at \url{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance}. Follow the \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/blob/main/README.md}{README} to verify the data, train the four conditions and evaluate the selected checkpoints. We retain the course materials, model weights and per-image predictions locally. The repository includes their verification records.
 
 \newpage
 \section*{Group Members Roles}
-\textit{Proposal plan (draft).} The proposal assigned the responsibilities below. Before final submission, the team will update this section to reflect the contributions each member confirms.
+\textbf{Provisional division of work.} The team will confirm individual contributions before final submission.
 
-\textbf{Zifeng Zhou} was assigned to adapt the classifier, implement standard max pooling and blur pooling, and document the pilot experiment.
+\textbf{Zifeng Zhou} handles classifier adaptation, pooling implementations and the historical pilot.
 
-\textbf{Haotian Si (team captain)} was assigned to coordinate the project, lead the 12 matched training runs, manage the training logs and checkpoints, integrate the project materials, and handle final submission.
+\textbf{Haotian Si (team captain)} coordinates the matched training runs, checkpoint records, integration and submission.
 
-\textbf{Hongbo Yu} was assigned to verify the dataset splits, image translations and padding methods, evaluate the models, and analyze prediction flip rates and classification accuracy.
+\textbf{Hongbo Yu} handles evaluation, checks shift and padding conventions, compares flip rates and accuracy across seeds, and prepares the poster results figure.
 
-\textbf{All members} planned to verify the experiments together, prepare the poster, write the final report, and present the poster.
+\textbf{Shared work} includes reviewing the results, revising the report and preparing the poster presentation.
 
 Zifeng Zhou authored the earlier Assignment 2 report and supplied the historical materials used here. Codex assisted with implementation, execution, analysis and preparation of this pre-presentation draft.
+
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
