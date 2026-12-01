@@ -43,6 +43,17 @@ $assignment = '../../work/COMP576_Codex_Handoff/materials/assignment2'
 
 Without course files, the official full-test evaluation still runs. Evaluation automatically uses the 9,000 committed subset indices when the local audit is absent. If both are present, their contents must agree. Sample IDs in prediction files are zero-based within the official test split. Column order is left, right, up, down. All raw metrics are fractions in `results/evaluation.csv`. Paired tables use percentage points. Cross-seed dispersion in the paired mean table uses sample SD (denominator 2).
 
+## Figures, poster and paper
+
+```powershell
+& $py pooling_figure.py            # report/figures/pooling.{pdf,png}, toy pooling illustration (NumPy only)
+& $py visualize_features.py        # optional: needs artifacts/runs/{B,D}{0,1,2}/best.pt; writes
+                                   # results/feature_stability.csv and report/figures/features.{pdf,png}
+& $py poster/build_poster.py       # rebuilds poster/poster.pptx from results/paired_pp.csv
+soffice --headless --convert-to pdf poster/poster.pptx --outdir poster
+cd report; latexmk -pdf paper.tex  # IEEEtran.cls/.bst are included in report/
+```
+
 ## Resume
 
 ```powershell
