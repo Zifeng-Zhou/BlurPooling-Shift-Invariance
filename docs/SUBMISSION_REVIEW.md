@@ -3,7 +3,7 @@
 ## November 30 revision (supersedes conflicting notes below)
 
 - **Paper:** plain-language abstract; importance paragraph; related work on adaptive anti-aliasing, adaptive polyphase sampling, alias-free ConvNets and TIPS (4 new references); explicit list of contributions and a "central new result" sentence in Results; new Fig. 2 (toy pooling illustration, `pooling_figure.py`); new Section II-E "Approaches tried, changed, or set aside"; verification and difficulties moved into Section II-F; future work names adaptive baselines and the feature analysis; reworded AI-use disclosure. Body is about 5.5 pages; references end on page 6.
-- **Group Members Roles:** Hongbo Yu's entry confirmed (Nov 30). Zifeng Zhou's and Haotian Si's entries are still the past-tense proposal split and need confirmation (`TODO(team)` in `paper.tex`).
+- **Group Members Roles:** all three contributions confirmed by the team (Nov 30) and entered verbatim in the paper.
 - **Poster:** rebuilt with `poster/build_poster.py` as a three-column 36 × 24 in poster: fuller abstract, background with gap and dataset, pooling diagram, 2 × 2 table, checks, tried/negative results, flip-rate chart for both border rules, accuracy chart with the 1-point tolerance, conclusion with next steps, six references. The older dot-chart poster is superseded.
 - **Code:** `visualize_features.py` added for the optional feature analysis (run on the machine with the checkpoints); the paper links the `main` branch.
 - **Still to do after Dec 9:** add TA feedback to the paper; if `visualize_features.py` is run, add one sentence and optionally `features.pdf` (about a quarter page of space remains under the 6-page limit).
