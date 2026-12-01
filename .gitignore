@@ -15,3 +15,7 @@ COMP576_Codex_Handoff/
 *.blg
 *.out
 *.synctex.gz
+*.fls
+*.fdb_latexmk
+*.tmp
+.~lock.*#

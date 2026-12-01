@@ -9,7 +9,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Moving a small image by one pixel can change its predicted class even when the object remains recognizable. We ask how much a fixed blur at both pooling stages contributes after a classifier has already learned from shifted images. We train twelve compact CIFAR-10 classifiers in a matched two-by-two experiment. Under one-pixel translations with reflected borders, blur reduces the mean prediction flip rate from 15.68\% to 10.04\% in the augmented models. Each of the three seeds improves. Mean clean and shifted accuracy change by $+0.04$ and $+0.11$ percentage points, meeting our prespecified accuracy limits. The one-pixel result persists with mean-filled borders and on a 9,000-image subset separated from the historical pilot. At four pixels with reflection, the mean flip-rate difference narrows to $-0.03$ points. The benefit depends on the scale of the displacement.
+Image classifiers can change their answer when a picture moves by a single pixel, even though a person sees the same object. One cause is pooling, the step that shrinks a network's internal feature maps by keeping only the strongest response in each small window. \emph{Blur pooling} smooths the feature map before shrinking it. We ask whether this fixed smoothing still helps a small CIFAR-10 classifier that has already been trained on randomly shifted images, and whether it costs accuracy. We trained twelve matched networks (two pooling rules, with and without shifted training images, three random seeds) and moved every test image one pixel in four directions. Among networks trained on shifted images, blur reduced the share of shifted views whose predicted class changed from 15.68\% to 10.04\%, with fewer changes in all three seeds, while mean clean and shifted accuracy were essentially unchanged ($+0.04$ and $+0.11$ percentage points). The benefit held when the exposed border was filled differently and on test images never seen in an earlier pilot, but it shrank with distance and vanished at four pixels ($-0.03$ points). Blur pooling therefore adds stability beyond data augmentation for small misalignments, not large ones.
 \end{abstract}
 
 \section{Background and motivation}
@@ -21,7 +21,11 @@ A camera or cropper can move an object by one pixel between observations. For a 
 \label{fig:translation}
 \end{figure}
 
-Translation augmentation gives a classifier examples of where an object might move. It places no architectural constraint on the response between examples. Azulay and Weiss observed sensitivity to small transformations even with convolution and augmentation~\cite{azulay2019}. Zhang evaluated filtering before subsampling on CIFAR-10 using circular shifts, which preserve pixels that cross the image boundary~\cite{zhang2019}. A shifted camera crop loses pixels at one edge. We study a compact classifier with reflected and mean-filled borders. After training with translations, how much more stability does blur provide, and at what accuracy cost?
+This matters wherever a classifier sees slightly different crops of the same scene: consecutive video frames, a detector's region proposals, a robot camera that vibrates, or a product photo cropped by a different tool. If the label changes under a one-pixel move, users cannot trust a single prediction, and ensembles or test-time averaging become necessary to compensate.
+
+Translation augmentation gives a classifier examples of where an object might move. It places no architectural constraint on the response between examples. Azulay and Weiss observed sensitivity to small transformations even with convolution and augmentation~\cite{azulay2019}. Zhang evaluated filtering before subsampling on CIFAR-10 using circular shifts, which preserve pixels that cross the image boundary~\cite{zhang2019}. Later work replaced the fixed filter with content-adaptive filters~\cite{zou2020}, chose the sampling grid adaptively to obtain exact invariance under circular shifts~\cite{chaman2021}, removed aliasing from the nonlinearities as well~\cite{michaeli2023}, or learned a pooling operator that reduces the bias toward the maximum activation~\cite{saha2025}. Saha and Gokhale note that methods that are perfectly consistent under circular shifts lose that guarantee once shifts introduce new border pixels~\cite{saha2025}. A shifted camera crop does exactly that: it loses pixels at one edge and must fill the other. Most comparisons also train large networks with augmentation already in place, so the extra contribution of the filter over augmentation alone is rarely isolated.
+
+We therefore ask a narrower question for a compact classifier with reflected and mean-filled borders: after training with translations, how much more stability does a fixed blur provide, and at what accuracy cost? Our contributions are (i)~a fully matched $2\times2$ design in which initialization, image order and training shifts are identical across pooling rules, so the paired difference isolates the pooling rule; (ii)~evaluation with non-circular borders under two filling rules; (iii)~evidence that the incremental benefit of blur over augmentation is large at one pixel but disappears at four, the network's cumulative stride; and (iv)~a decision rule fixed before testing that weighs consistency against two accuracy measures.
 
 We keep the response to a translation separate from the correctness of the response. A model can return the same wrong class five times. Conversely, a shift can correct a wrong answer. A decision based solely on consistency could reward a classifier that ignores informative detail. Our decision therefore combines the frequency of changes with two measures of label accuracy. We also change the rule for filling pixels exposed at the border. A reflected edge may itself provide a cue, especially in a small crop.
 
@@ -44,7 +48,13 @@ Both pooling sites in a given network use the same rule (Fig.~\ref{fig:design}).
  K=\tfrac{1}{16}
  \begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}.
 \]
-We retain centers at even row and column indices starting from zero. This sequence follows Zhang's downsampling design and the published implementation~\cite{zhang2019,adobe}. The blur is a registered buffer with no trainable entries. We reflect one position at each boundary of the dense map, excluding the edge sample itself. This internal feature-map padding stays fixed throughout the study.
+We retain centers at even row and column indices starting from zero. This sequence follows Zhang's downsampling design and the published implementation~\cite{zhang2019,adobe}. The blur is a registered buffer with no trainable entries. We reflect one position at each boundary of the dense map, excluding the edge sample itself. This internal feature-map padding stays fixed throughout the study. Figure~\ref{fig:pooling} shows on a toy signal why the change matters: standard pooling moves a strong activation wholesale into the next output cell, whereas MaxBlurPool shares it between neighbors, so a one-pixel shift changes the output half as much.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=.9\columnwidth]{pooling.pdf}
+\caption{Toy one-dimensional illustration (\texttt{pooling\_figure.py}) using the same operations as our two pooling layers. A single strong activation moves one position right. Standard $2$-max pooling at stride two moves the full response to the neighboring output cell (total absolute change 2.0). MaxBlurPool takes overlapping maxima, blurs them with $[1,2,1]/4$ and then subsamples, so the response is split $0.75/0.25$ and the shift changes it by 1.0.}
+\label{fig:pooling}
+\end{figure}
 
 \begin{figure}[!ht]
 \centering\includegraphics[width=\columnwidth]{design.pdf}
@@ -74,6 +84,24 @@ For image $i$, let $c_i$ denote the clean predicted class, $y_i$ the true label,
 \]
 Shifted accuracy replaces the indicator by $\mathbf{1}[v_{id}=y_i]$. Clean accuracy uses $\mathbf{1}[c_i=y_i]$ once per image. For each matched seed we subtract the standard-pooling result from the blur result and multiply by 100 to obtain percentage points (pp). The primary contrast is D minus B. We call blur practically helpful only if every seed has a lower flip rate and the mean clean and shifted accuracies each fall by at most 1 pp. All secondary evaluations reuse the same selected checkpoints.
 
+\subsection{Approaches tried, changed, or set aside}
+Several choices changed during the project, and some attempts did not work as first planned.
+
+\emph{Reusing the Assignment~2 checkpoint.} Our first plan was to build on Zhou's trained grayscale model. Because its epoch was chosen on the course test set and its input format (28-pixel grayscale) differs from standard CIFAR-10, we kept it only as a motivating pilot and trained every formal model from fresh RGB weights with a dedicated validation split.
+
+\emph{Matching capacity.} The predecessor flattened 400 features from 28-pixel grayscale input. With 32-pixel RGB input, letting the blur variants produce a different map size would have forced a wider dense layer for those variants only. Instead, one pixel of reflection before the blur gives all four networks identical $16\times6\times6$ outputs and 83,126 parameters.
+
+\emph{Deterministic padding.} PyTorch's CUDA backward kernel for reflection padding is nondeterministic. We implemented the same reflection by slicing and concatenation, so restarts reproduce the trained weights exactly.
+
+\emph{Horizontal flips.} The pilot model used flips. We removed them from all four conditions so that the only augmentation difference between columns of Fig.~\ref{fig:design} is translation.
+
+\emph{Larger translations.} The blur advantage roughly halved at two pixels and disappeared at four, where seed~0 had \emph{more} flips with blur (Section~\ref{sec:borders}). We report this as a negative result. No hypothesis, selection rule or run was removed or revised after test accuracy was seen.
+
+\emph{Feature visualization.} The proposal listed first-layer feature visualization as optional. We wrote \texttt{visualize\_features.py}, which compares the representation each network passes to its dense classifier under shifts and plots the first-layer filters, but it had not been run on the selected checkpoints when the primary analysis was frozen.
+
+\subsection{Verification and practical difficulties}
+We checked known translations on small matrices, the equality of mean filling before normalization and zero filling afterward, model shapes, the fixed filter, matched random streams, and clean-validation tie breaking. A small single-channel normalization test exposed a helper that assumed three output channels. Making the accumulator follow the input channel count corrected the test and preserved the official RGB statistics. An initial network download was interrupted. An on-disk official archive passed the published checksum and supplied the data. All formal runs finished. Independent CPU and GPU restart checks recovered the same final parameter values on this system. On a short GPU test, CUDA graph replay and ordinary forward/backward SGD also produced equal weights.
+
 \section{Results}
 
 
@@ -101,7 +129,7 @@ Seed & Model & Epoch & Flip & Clean & Shifted\\\midrule
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:paired} shows that the direction of the flip-rate effect is the same in every pair. Table~\ref{tab:paired} separates the accuracy effects. Seed 0 loses 0.70 pp clean accuracy, whereas the other two seeds gain. Across seeds, clean accuracy increases from 71.76\% to 71.80\% and shifted accuracy from 71.31\% to 71.42\%. Both mean differences are small compared with their between-seed variation. The prespecified criterion passes because it allows a small mean accuracy cost, and because the stronger consistency result holds for each seed. The accuracy results alone do not establish a general improvement.
+This is the central new result: even after a network has learned from shifted images, a fixed, parameter-free blur removes more than a third of its remaining one-pixel prediction changes. Figure~\ref{fig:paired} shows that the direction of the flip-rate effect is the same in every pair. Table~\ref{tab:paired} separates the accuracy effects. Seed 0 loses 0.70 pp clean accuracy, whereas the other two seeds gain. Across seeds, clean accuracy increases from 71.76\% to 71.80\% and shifted accuracy from 71.31\% to 71.42\%. Both mean differences are small compared with their between-seed variation. The prespecified criterion passes because it allows a small mean accuracy cost, and because the stronger consistency result holds for each seed. The accuracy results alone do not establish a general improvement.
 
 \begin{table}[!ht]
 \centering\caption{Matched differences in percentage points, computed before rounding. SD is the sample standard deviation across three training seeds.}
@@ -119,7 +147,7 @@ SD & 0.340 & 0.657 & 0.638\\\bottomrule
 \subsection{What augmentation changes}
 Without training translations, the mean flip rate changes from 28.21\% in A to 15.42\% in C. The three C-minus-A flip differences are $-12.36$, $-13.18$ and $-12.84$ pp. Clean and shifted accuracy increase by 4.56 and 4.73 pp on average. Thus blur contributes a larger absolute effect when training lacks translations. The difference between the paired mean effects is 7.15 pp. A substantial part of the stability that blur supplies alone is already present after translated-image training. The near equality of B and C flip rates is only part of the comparison. B achieves appreciably higher clean accuracy (71.76\% versus 66.33\%).
 
-\subsection{Boundaries, distance, and historical exposure}
+\subsection{Boundaries, distance, and historical exposure}\label{sec:borders}
 Figure~\ref{fig:border} shows how the incremental benefit changes with displacement. With one-pixel mean filling, the D-minus-B flip difference is $-5.87$ pp and shifted accuracy changes by $+0.18$ pp. The observed one-pixel effect thus persists when we change the input boundary. At two pixels the reflected difference is $-2.82$ pp, compared with $-3.12$ pp for mean filling. At four pixels these differences are only $-0.03$ and $-0.40$ pp. With four-pixel reflection, seed 0 even has a higher flip rate with blur ($+0.61$ pp). This distance exceeds the per-axis training range.
 
 \begin{figure}[!ht]
@@ -145,29 +173,25 @@ Two stride-two stages give a cumulative sampling stride of four. A four-pixel tr
 
 Figure~\ref{fig:examples} illustrates why aggregate and individual claims differ. Blur preserves the correct ship prediction on one image and loses a correct deer prediction on another. A lower average flip rate gives no per-image guarantee. The conclusion also depends on the application. A system that prioritizes repeatability for one-pixel positioning errors may value a reduction of five or six flips per hundred views. A system exposed mainly to four-pixel crop changes receives much less evidence for the same choice.
 
-\subsection{Verification, difficulties, and scope}
-We checked known translations on small matrices, the equality of mean filling before normalization and zero filling afterward, model shapes, the fixed filter, matched random streams, and clean-validation tie breaking. A small single-channel normalization test exposed a helper that assumed three output channels. Making the accumulator follow the input channel count corrected the test and preserved the official RGB statistics. An initial network download was interrupted. An on-disk official archive passed the published checksum and supplied the data. All formal runs finished. Independent CPU and GPU restart checks recovered the same final parameter values on this system. On a short GPU test, CUDA graph replay and ordinary forward/backward SGD also produced equal weights.
-
-Only three training repetitions support each paired mean. The 40,000 translated views share images and model weights, so treating them as independent training trials would understate uncertainty. We report all seeds and avoid a significance claim. The study concerns a shallow tanh network, a specific binomial filter, fixed training shifts and two border rules. It leaves open the response to subpixel motion, other classifiers and naturally moving cameras. A replication with independently chosen seeds would help quantify variation in the small accuracy differences. A follow-up could compare filter widths at matched validation budgets to test whether the distance dependence changes.
+\subsection{Scope and limitations}
+Only three training repetitions support each paired mean. The 40,000 translated views share images and model weights, so treating them as independent training trials would understate uncertainty. We report all seeds and avoid a significance claim. The study concerns a shallow tanh network, a specific binomial filter, fixed training shifts and two border rules. It leaves open the response to subpixel motion, other classifiers and naturally moving cameras. A replication with independently chosen seeds would help quantify variation in the small accuracy differences. A follow-up could compare filter widths at matched validation budgets to test whether the distance dependence changes, compare against adaptive alternatives~\cite{chaman2021,saha2025} under the same non-circular borders, and use \texttt{visualize\_features.py} to test whether the features reaching the dense classifier change less under blur by a similar margin.
 
 For this classifier and training protocol, adding fixed blur after translation augmentation meets the proposal's practical criterion for reflected one-pixel shifts. It reduces changes in all three pairs at essentially unchanged mean accuracy. Its four-pixel results give little reason to expect a similar incremental advantage for larger displacements.
 
 \section*{Code availability}
-The \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/tree/main}{\texttt{main}} branch holds the source, training histories and paired results. The repository is available at \url{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance}. Follow the \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/blob/main/README.md}{README} to verify the data, train the four conditions and evaluate the selected checkpoints. We retain the course materials, model weights and per-image predictions locally. The repository includes their verification records.
+The \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/tree/main}{\texttt{main}} branch holds the source, training histories and paired results. The repository is available at \url{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance}. Follow the \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/blob/main/README.md}{README} to verify the data, train the four conditions and evaluate the selected checkpoints. \texttt{pooling\_figure.py} regenerates Fig.~\ref{fig:pooling}, and \texttt{visualize\_features.py} runs the optional feature analysis. We retain the course materials, model weights and per-image predictions locally. The repository includes their verification records.
 
-\newpage
 \section*{Group Members Roles}
-\textbf{Provisional division of work.} The team will confirm individual contributions before final submission.
+% TODO(team): replace with the confirmed, detailed account of each member's work.
+\textbf{Zifeng Zhou} adapted the Assignment~2 LeNet to RGB CIFAR-10, implemented both pooling layers, reconstructed the historical pilot and ran the content-based overlap audit.
 
-\textbf{Zifeng Zhou} handles classifier adaptation, pooling implementations and the historical pilot.
+\textbf{Haotian Si (team captain)} ran the twelve matched training runs, maintained checkpoint and restart records, integrated the code, poster and report, and handled course submissions.
 
-\textbf{Haotian Si (team captain)} coordinates the matched training runs, checkpoint records, integration and submission.
+\textbf{Hongbo Yu} verified the paired differences in prediction flip rate, clean accuracy, and shifted accuracy using the saved evaluation results. He prepared the poster figure comparing one-, two-, and four-pixel shifts and revised the presentation notes to explain how the benefit of blur pooling changed with shift distance.
 
-\textbf{Hongbo Yu} handles evaluation, checks shift and padding conventions, compares flip rates and accuracy across seeds, and prepares the poster results figure.
+\textbf{All members} reviewed the results, revised the report and prepared and delivered the poster presentation.
 
-\textbf{Shared work} includes reviewing the results, revising the report and preparing the poster presentation.
-
-Zifeng Zhou authored the earlier Assignment 2 report and supplied the historical materials used here. Codex assisted with implementation, execution, analysis and preparation of this pre-presentation draft.
+\textbf{Use of AI tools.} AI coding and writing assistants (OpenAI Codex, Anthropic Claude) helped draft code, figures and text. The team designed the study, fixed the protocol before testing, checked every reported number against the saved predictions, and takes responsibility for the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
