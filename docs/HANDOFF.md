@@ -1,6 +1,6 @@
 # Final project handoff
 
-Pre-presentation version, November 24, 2026. All 12 formal runs, the recorded analyses and the presentation materials are complete. Human contribution statements and subsequent course feedback remain open.
+Pre-presentation review, December 3, 2026. All 12 formal runs are complete. The report includes the team roles and paired training-curve analysis. Incorporate the actual presentation feedback before submitting the final paper.
 
 The [pre-submission rubric review](SUBMISSION_REVIEW.md) maps each grading item to the revised paper or poster and records the checkpoint replay, table and figure checks, and outstanding course actions.
 
@@ -16,7 +16,7 @@ The [pre-submission rubric review](SUBMISSION_REVIEW.md) maps each grading item 
 | Five-minute Q&A preparation | presentation/questions.md |
 | Reproduction, checks and recovery | README.md, docs/protocol.md, docs/STATUS.md |
 
-The report uses the IEEEtran conference class. The five-page US Letter PDF has four full pages followed by concluding text, code availability, roles and references on page five. The poster PDF has one 36 × 24 inch page. That adjustable landscape size is a project choice pending course confirmation. The PowerPoint contains editable text, a native experiment table and a native chart with its six plotted values in an embedded workbook. The final PDFs were rasterized and inspected. The talk has about 571 spoken words; rehearse with the planned handoffs to stay within five minutes.
+The six-page US Letter report uses the IEEEtran conference class. Figure 5 shows the paired validation curves. The poster PDF has one 36 × 24 inch page. Confirm the required poster dimensions against the course announcement. The PowerPoint contains editable text and an experiment table. To update its plots, rebuild it from the archived results with the command in the README.
 
 ## Findings
 
@@ -49,13 +49,13 @@ Protocol checks passed on CPU. GPU replay versus ordinary SGD and epoch-boundary
 
 ## Difficulties and interpretation
 
-The university download experienced interrupted transfers. An existing local official RGB archive passed MD5 validation and supplied the data. A small grayscale normalization fixture exposed a hard-coded channel count in a helper, corrected before formal training. No hypothesis, selection rule or formal run was removed or revised after seeing test accuracy. An initial combined Git command failed to obtain credentials in the sandbox; a standalone authorized Git push succeeded. The poster PDF was exported with the presentation renderer and verified as a single page with selectable text. Native PowerPoint opening was not verified.
+The university download experienced interrupted transfers. An existing local official RGB archive passed MD5 validation and supplied the data. A small grayscale normalization fixture exposed a hard-coded channel count in a helper, corrected before formal training. No hypothesis, selection rule or formal run was removed or revised after seeing test accuracy. An initial combined Git command failed to obtain credentials in the sandbox; a standalone authorized Git push succeeded. The revised poster opened in Microsoft PowerPoint and was exported as a single-page PDF. The exported text and page dimensions were checked against the editable slide.
 
 There are three independent training seeds. The 40,000 directional comparisons per checkpoint do not provide 40,000 independent model repetitions. Blur altered both filtering and the effective receptive field. Cropping at the border and displacement relative to the dense head complicate any causal claim about the four-pixel result. Conclusions cover the specified compact classifier and integer shifts.
 
 ## Team and course actions
 
-- The report's **Group Members Roles** section records the proposal assignments as a draft. Before final submission, have each member confirm what they completed, including any work they shared or took over, then revise that section. Haotian Si is team captain. Zifeng Zhou is zz188 and authored the historical Assignment 2 work. The talk's speaking order is adjustable.
+- The report's **Group Members Roles** section records the team's contributions, including Haotian Si's training-curve analysis. The talk's speaking order is adjustable.
 - Check the current Canvas announcements for the poster size, time zone, complete availability-form link and presentation slot. The rubric snapshot lists December 2 at 11:59 pm for availability, December 8 at 5 pm for the poster, December 9 for presentations, and December 15 at 11:59 pm for the report. The form was TBC and Step 4 contains a 2025 date in a 2026 document.
-- The captain submits the availability form, checks grader access to the development branch, uploads the poster PDF to Gathertown first and Canvas second. All members should log in at least 15 minutes early.
+- The captain checks the availability form receipt and grader access to `main`, then uploads the poster PDF to Gathertown and Canvas in that order. All members should log in at least 15 minutes early.
 - After the presentation, record actual TA/instructor feedback, update the report and contribution section, compile and inspect the new PDF, then complete the course submission. No course platform submission has been made.

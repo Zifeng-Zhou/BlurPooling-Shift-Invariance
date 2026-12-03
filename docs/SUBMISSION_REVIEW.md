@@ -1,5 +1,11 @@
 # Pre-submission rubric review
 
+## December 3 review before the presentation
+
+The six-page paper on `main` includes the exploratory training curves and the team roles. A fresh check of the archived tables recovered all 72 seed-level contrasts, 24 paired means and sample standard deviations, and the primary decision. The 12 histories contain 720 epoch records and reproduce the selected epochs and the three-stage validation summary. These checks used archived counts and tables. The earlier replay from model weights is documented below.
+
+The revised poster reports 15.7% and 10.0% as three-seed mean flip rates for the augmented models under one-pixel reflection. It gives the separate mean-fill result and acknowledges the seed 0 accuracy loss. For outstanding course actions, use the [current handoff](HANDOFF.md#team-and-course-actions). The entries below describe the versions reviewed on their respective dates.
+
 ## November 30 revision (supersedes conflicting notes below)
 
 - **Paper:** plain-language abstract; importance paragraph; related work on adaptive anti-aliasing, adaptive polyphase sampling, alias-free ConvNets and TIPS (4 new references); explicit list of contributions and a "central new result" sentence in Results; new Fig. 2 (toy pooling illustration, `pooling_figure.py`); new Section II-E "Approaches tried, changed, or set aside"; verification and difficulties moved into Section II-F; future work names adaptive baselines and the feature analysis; reworded AI-use disclosure. Body is about 5.5 pages; references end on page 6.

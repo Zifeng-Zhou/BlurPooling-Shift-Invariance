@@ -54,9 +54,10 @@ difference in percentage points across epochs in that stage. The last column ave
 the three seeds equally.
 
 ```powershell
-& $py pooling_figure.py            # report/figures/pooling.{pdf,png}, toy pooling illustration (NumPy only)
+& $py pooling_figure.py            # report/figures/pooling.{pdf,png}, toy pooling illustration
 & $py visualize_features.py        # optional: needs artifacts/runs/{B,D}{0,1,2}/best.pt; writes
                                    # results/feature_stability.csv and report/figures/features.{pdf,png}
+& $py -m pip install python-pptx==1.0.2   # needed only to rebuild the editable poster
 & $py poster/build_poster.py       # rebuilds poster/poster.pptx from results/paired_pp.csv
 soffice --headless --convert-to pdf poster/poster.pptx --outdir poster
 cd report; latexmk -pdf paper.tex  # IEEEtran.cls/.bst are included in report/
