@@ -45,6 +45,14 @@ Without course files, the official full-test evaluation still runs. Evaluation a
 
 ## Figures, poster and paper
 
+From the repository root, run `python training_curves.py` with Matplotlib installed
+to reproduce the paired clean-validation accuracy curves on CPU from the six archived
+B/D histories. The script checks epoch alignment, learning rates, training order and
+augmentation offsets. It writes [the figure](report/figures/training_curves.pdf) and
+[the stage means](results/training_stages.csv). Each seed column is the mean D minus B
+difference in percentage points across epochs in that stage. The last column averages
+the three seeds equally.
+
 ```powershell
 & $py pooling_figure.py            # report/figures/pooling.{pdf,png}, toy pooling illustration (NumPy only)
 & $py visualize_features.py        # optional: needs artifacts/runs/{B,D}{0,1,2}/best.pt; writes
