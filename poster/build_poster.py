@@ -179,10 +179,10 @@ def build():
     box(s, 1.0, y, 34, 2.0, [[
         ("Image classifiers can change their answer when a photo moves by a single pixel. ", {}),
         ("Blur pooling", B), (" smooths a network's internal feature maps before shrinking them. We asked whether "
-         "this still helps a small classifier that was already trained on shifted images. Across 12 matched networks "
-         "and 10,000 test images moved one pixel in four directions, blur cut prediction changes from ", {}),
-        ("15.7% to 10.0%", O), (" in every seed, with no loss in accuracy. The benefit shrinks with distance and "
-         "disappears at four pixels.", {})]], size=30, name="Summary")
+         "this helps after training on shifted images. On 10,000 test images shifted one pixel with reflected borders, "
+         "blur reduced the mean flip rate from ", {}),
+        ("15.7% to 10.0%", O), (". All three seeds had fewer flips. Mean clean and shifted accuracy changed by "
+         "+0.04 and +0.11 percentage points. The mean flip-rate gap narrowed to 0.03 points at four pixels.", {})]], size=30, name="Summary")
 
     cw, gap, top = 10.95, .58, 6.75
     xs = [1.0, 1.0 + cw + gap, 1.0 + 2 * (cw + gap)]
@@ -209,7 +209,7 @@ def build():
     box(s, x, y, cw, .6, [("Tried, changed or set aside", {"size": 26, "bold": True, "color": TEAL})])
     bullets(s, x, y + .6, cw, 2.4, [
         "Old Assignment 2 model: 20.4% flips, but chosen on test data, so used only as a pilot.",
-        "Removed horizontal flips; padded blur maps so parameter counts match.",
+        "Removed horizontal flips to isolate translation. Padding preserves the feature-map sizes.",
         "Larger shifts: the benefit fell to about zero at 4 px. We report this negative result."], size=21)
     print("col1 end", y + 3.0)
 
@@ -255,18 +255,18 @@ def build():
     box(s, x, y, cw, .5, [("Dots: seeds 0–2; bar: mean. Positive = fewer flips with blur (D vs B).",
                            {"size": 19, "italic": True, "color": GREY})])
     y += .5
-    box(s, x, y, cw, .6, [("…without costing accuracy", {"size": 26, "bold": True})])
+    box(s, x, y, cw, .6, [("Mean accuracy changed little", {"size": 26, "bold": True})])
     y += .6
     y += picture(s, acc, x, y, w=cw) + .1
     bullets(s, x, y, cw, 2.6, [
-        [("New: ", O), "even after shift training, a parameter-free blur still cuts 1-pixel flips by 5.6 points "
-         "(−36%) in all seeds, with either border fill."],
+        [("One pixel: ", O), "the mean flip rate fell by 5.64 points with reflection (36% relative) "
+         "and 5.87 points with mean fill. All three seeds improved under both rules."],
         "Seed 0 lost 0.70 points of clean accuracy; seeds 1–2 gained. Same result on 9,000 images unseen by the pilot."],
         size=21)
     y += 1.85
     y = heading(s, x, y, cw, "Conclusion")
     bullets(s, x, y, cw, 3.0, [
-        "Shift augmentation removes most shift sensitivity; blur adds a reliable extra gain for 1–2 px moves.",
+        "Shift training reduced one-pixel flips from 28.21% to 15.68% with standard pooling. Blur reduced them further.",
         "At 4 px, the network's total stride, the gain vanishes: blur suits small jitter, not large re-crops.",
         [("Next, for the report: ", B), "measure feature change inside the network; add TA feedback."]], size=21)
     print("col3 end", y + 2.6)

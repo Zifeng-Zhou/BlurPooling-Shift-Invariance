@@ -9,7 +9,7 @@ The source inventory matched all nine SHA-256 digests in the local handoff. The 
 
 **Status.** Verified RTX 5090 with PyTorch 2.11.0+cu128, compute capability 12.0 and a CUDA tensor operation. Official RGB archive verified. All 12 runs completed 60 epochs on this GPU. All six padding/magnitude combinations were evaluated on the full and 9,000-image nonpilot sets. Five protocol tests passed. Additional CUDA replay and exact restart checks passed. See results/run_manifest.json and the per-run histories. Restore from the repository root with .venv/Scripts/python.exe train.py all. The editable report and poster, both rendered PDFs, spoken script, Chinese explanation, Q&A and handoff are complete. No training is active.
 
-**Human confirmation.** Completed human roles, poster dimensions, schedule/time zone, availability link, grader access, and feedback after the presentation remain open. Haotian Si is team captain. The local rubric has an inconsistent Step 4 year.
+**Course follow-up.** The report records the team's roles. Haotian Si is team captain. See the [current handoff](HANDOFF.md#team-and-course-actions) for poster dimensions, scheduling, grader access and post-presentation feedback. The local rubric has an inconsistent Step 4 year.
 
 ## Run ledger
 

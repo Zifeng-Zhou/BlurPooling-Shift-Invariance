@@ -30,6 +30,6 @@ Even after shift training, blur cut one-pixel flips from 15.7 to 10.0 percent. T
 
 [Point to the accuracy chart.]
 
-Accuracy didn't suffer. Mean clean and shifted accuracy changed by plus 0.04 and plus 0.11 points, well inside the allowed one-point loss, although seed zero lost 0.7 points of clean accuracy. The result is the same on the 9,000 test images our pilot never saw.
+Mean accuracy changed little. Clean and shifted accuracy changed by plus 0.04 and plus 0.11 points on average, well inside the allowed one-point loss, although seed zero lost 0.7 points of clean accuracy. The same pattern held on the 9,000 test images our pilot never saw.
 
-So augmentation does most of the work, but a fixed blur still adds reliable stability for small one- or two-pixel jitter. It is not a fix for large re-crops. For the report, we'll look inside the network to see whether the features also change less. Thank you.
+With standard pooling, shift training brought one-pixel flips down from 28.2 to 15.7 percent. Adding blur brought them down again to 10.0 percent. For this classifier, that extra stability matters most for small shifts. A question for future work is whether its internal features also change less. Thank you.

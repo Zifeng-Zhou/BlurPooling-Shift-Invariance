@@ -28,4 +28,4 @@ Choose the question asked and answer in 15–30 seconds. Suggested leads follow 
 
 **What would you test next?** We would enlarge the canvas to reduce content loss and compare shifts that preserve or change the cumulative sampling phase. Additional seeds could better quantify the small accuracy differences. Neither extension is part of the reported evidence.
 
-**Which member completed each task?** Haotian Si is the captain and Zifeng Zhou authored the earlier assignment. Use the team's confirmed individual contributions when answering. The proposal lists planned roles and the experiment log describes automated work.
+**Which member completed each task?** Zifeng Zhou led model development and the pilot. Haotian Si coordinated the project, led training, and contributed the paired validation-curve analysis. Hongbo Yu led evaluation and results analysis, including the poster's shift-distance comparison.
