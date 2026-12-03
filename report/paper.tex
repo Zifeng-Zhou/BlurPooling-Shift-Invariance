@@ -144,6 +144,15 @@ SD & 0.340 & 0.657 & 0.638\\\bottomrule
 \end{tabular}
 \end{table}
 
+\subsection{Clean validation accuracy during training}
+We compared B and D at the same epoch within each seed on the 5,000 clean validation images (Fig.~\ref{fig:training}). In this exploratory analysis, we averaged the paired accuracy difference within each learning-rate stage, then across seeds. D led B by 1.08 pp over epochs 1--25, 0.63 pp over epochs 26--40, and 0.28 pp over epochs 41--60. All three pairs favored D on average in the first stage. In the last stage the differences were $+0.14$, $+0.87$, and $-0.16$ pp for seeds 0, 1, and 2. The stage averages describe clean accuracy during training. Shift stability was measured separately at the selected checkpoints.
+
+\begin{figure}[!ht]
+\centering\includegraphics[width=\columnwidth]{training_curves.pdf}
+\caption{Clean validation accuracy with BlurPool (D) minus standard pooling (B), both trained with translations. The heavy line averages the three matched seeds at each epoch. Dotted vertical lines mark the learning-rate changes.}
+\label{fig:training}
+\end{figure}
+
 \subsection{What augmentation changes}
 Without training translations, the mean flip rate changes from 28.21\% in A to 15.42\% in C. The three C-minus-A flip differences are $-12.36$, $-13.18$ and $-12.84$ pp. Clean and shifted accuracy increase by 4.56 and 4.73 pp on average. Thus blur contributes a larger absolute effect when training lacks translations. The difference between the paired mean effects is 7.15 pp. A substantial part of the stability that blur supplies alone is already present after translated-image training. The near equality of B and C flip rates is only part of the comparison. B achieves appreciably higher clean accuracy (71.76\% versus 66.33\%).
 
@@ -184,7 +193,7 @@ The \href{https://github.com/Zifeng-Zhou/BlurPooling-Shift-Invariance/tree/main}
 \section*{Group Members Roles}
 \textbf{Zifeng Zhou --- model development and pilot study.} Zifeng led model development and documented the pilot study using his earlier Assignment~2 classifier. He implemented standard max pooling and blur pooling at both pooling stages of the CIFAR-10 classifier and verified that the two variants had matching output dimensions and trainable parameter counts. He prepared the model description and explained how the pilot motivated the final experiment.
 
-\textbf{Haotian Si (team captain) --- training and project coordination.} Haotian served as team captain and led the 12 training runs across four experimental conditions and three matched random seeds. He ensured that models within each seed shared the same initial weights and training image order, and that both augmented models received identical shifts. He maintained the training logs, selected checkpoints using clean validation accuracy, documented the training procedure, and coordinated the integration of the report and poster.
+\textbf{Haotian Si (team captain) --- training and project coordination.} Haotian served as team captain and led the 12 training runs across four experimental conditions and three matched random seeds. He ensured that models within each seed shared the same initial weights and training image order, and that both augmented models received identical shifts. He maintained the training logs, selected checkpoints using clean validation accuracy, documented the training procedure, and coordinated the integration of the report and poster. His follow-up contribution compares the paired validation curves across the three learning-rate stages (Fig.~\ref{fig:training}).
 
 \textbf{Hongbo Yu --- evaluation and results analysis.} Hongbo led the evaluation of prediction stability and classification accuracy. He checked the shift directions and border-padding conventions, then compared prediction flip rates, clean accuracy, and shifted accuracy across matched seeds. He verified the paired differences between the two models trained with shift augmentation, prepared the poster figure showing how the benefit of blur pooling changed at one-, two-, and four-pixel shifts, and wrote the interpretation of the results and their limitations.
 
